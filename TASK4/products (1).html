@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deck — Gadget Catalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --panel:#ffffff;
+    --ink:#14141c;
+    --dim:#6b6a72;
+    --blue:#2454ff;
+    --pink:#ff3d7f;
+    --line:#e4e1d8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:'Inter',sans-serif;
+  }
+  header{
+    padding:34px 32px 24px;
+    border-bottom:3px solid var(--ink);
+  }
+  header h1{
+    font-family:'Archivo',sans-serif;font-weight:800;
+    font-size:clamp(1.8rem,4vw,2.6rem);
+    letter-spacing:-0.02em;
+  }
+  header h1 span{color:var(--blue);}
+  header p{color:var(--dim);margin-top:6px;font-size:0.95rem;}
+
+  .layout{
+    display:grid;grid-template-columns:260px 1fr;
+    gap:0;
+    max-width:1200px;margin:0 auto;
+  }
+
+  /* CONTROL DECK — filter sidebar styled like a mixing console */
+  .deck{
+    padding:28px 22px;
+    border-right:3px solid var(--ink);
+    align-self:start;
+    position:sticky;top:0;
+  }
+  .deck h2{
+    font-family:'Archivo',sans-serif;font-size:0.72rem;
+    letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--dim);margin-bottom:16px;
+  }
+  .switch-group{margin-bottom:28px;}
+  .switch{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 0;border-bottom:1px solid var(--line);
+    font-size:0.88rem;font-weight:500;
+    cursor:pointer;
+  }
+  .switch input{display:none;}
+  .switch .led{
+    width:34px;height:18px;border-radius:9px;
+    background:var(--line);position:relative;
+    transition:background .15s;flex-shrink:0;
+  }
+  .switch .led::after{
+    content:'';position:absolute;top:2px;left:2px;
+    width:14px;height:14px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.3);
+    transition:transform .15s;
+  }
+  .switch input:checked + .led{background:var(--blue);}
+  .switch input:checked + .led::after{transform:translateX(16px);}
+  .switch input:focus-visible + .led{outline:2px solid var(--ink);outline-offset:2px;}
+
+  .price-readout{
+    display:flex;justify-content:space-between;
+    font-family:'Archivo',sans-serif;font-weight:700;
+    font-size:0.95rem;margin-bottom:10px;
+  }
+  .price-readout span:last-child{color:var(--pink);}
+  input[type="range"]{
+    width:100%;accent-color:var(--pink);cursor:pointer;
+  }
+
+  .reset-btn{
+    width:100%;padding:11px;margin-top:6px;
+    background:var(--ink);color:#fff;border:none;
+    font-family:'Archivo',sans-serif;font-weight:700;font-size:0.8rem;
+    letter-spacing:0.04em;cursor:pointer;
+  }
+  .reset-btn:hover, .reset-btn:focus-visible{background:var(--pink);outline:none;}
+
+  /* MAIN — sort bar + grid */
+  .content{padding:28px 32px;}
+  .sort-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:22px;flex-wrap:wrap;gap:12px;
+  }
+  .result-count{font-size:0.88rem;color:var(--dim);}
+  .sort-control{
+    display:flex;align-items:center;gap:10px;
+  }
+  .sort-control label{
+    font-family:'Archivo',sans-serif;font-size:0.72rem;
+    letter-spacing:0.08em;text-transform:uppercase;color:var(--dim);
+  }
+  select{
+    font-family:'Inter',sans-serif;font-size:0.88rem;font-weight:500;
+    padding:9px 14px;border:2px solid var(--ink);
+    background:var(--panel);color:var(--ink);
+    border-radius:20px;cursor:pointer;
+  }
+  select:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:20px;
+  }
+  .product{
+    background:var(--panel);border:2px solid var(--ink);
+    display:flex;flex-direction:column;
+    transition:transform .15s;
+  }
+  .product:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--ink);}
+  .swatch{
+    height:110px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Archivo',sans-serif;font-weight:800;font-size:2rem;
+    color:#fff;
+  }
+  .cat-chip{
+    align-self:flex-start;margin:14px 14px 0;
+    font-family:'Archivo',sans-serif;font-size:0.65rem;font-weight:700;
+    letter-spacing:0.06em;text-transform:uppercase;
+    padding:4px 10px;border-radius:12px;
+    color:#fff;
+  }
+  .product h3{
+    font-family:'Archivo',sans-serif;font-size:1.02rem;
+    padding:10px 14px 0;
+  }
+  .product .meta{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 14px 16px;margin-top:auto;
+  }
+  .product .price{font-family:'Archivo',sans-serif;font-weight:800;font-size:1.15rem;}
+  .product .rating{font-size:0.82rem;color:var(--dim);}
+
+  .empty-state{
+    grid-column:1/-1;text-align:center;padding:60px 20px;
+    color:var(--dim);
+  }
+  .empty-state strong{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:6px;}
+
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr;}
+    .deck{border-right:none;border-bottom:3px solid var(--ink);position:static;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>The <span>Deck</span> — gadget catalog</h1>
+  <p>18 products. Flip switches to filter, drag the price slider, pick a sort mode.</p>
+</header>
+
+<div class="layout">
+  <aside class="deck">
+    <div class="switch-group" id="categorySwitches">
+      <h2>Category</h2>
+      <!-- populated by JS -->
+    </div>
+    <div class="switch-group">
+      <h2>Max price</h2>
+      <div class="price-readout"><span>Up to</span><span id="priceValue">$300</span></div>
+      <input type="range" id="priceSlider" min="0" max="300" step="10" value="300">
+    </div>
+    <button class="reset-btn" id="resetBtn">Reset filters</button>
+  </aside>
+
+  <section class="content">
+    <div class="sort-bar">
+      <span class="result-count" id="resultCount"></span>
+      <div class="sort-control">
+        <label for="sortSelect">Sort</label>
+        <select id="sortSelect">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="rating-desc">Rating: high to low</option>
+          <option value="name-asc">Name: A–Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const products = [
+    { id:1, name:'Aperture Camera Mini', category:'Cameras', price:249, rating:4.6, color:'#2454ff' },
+    { id:2, name:'Halo Wireless Earbuds', category:'Audio', price:89, rating:4.3, color:'#ff3d7f' },
+    { id:3, name:'Cadence Mechanical Keyboard', category:'Accessories', price:129, rating:4.8, color:'#14141c' },
+    { id:4, name:'Drift Bluetooth Speaker', category:'Audio', price:59, rating:4.1, color:'#ff3d7f' },
+    { id:5, name:'Lumen Desk Lamp', category:'Home', price:39, rating:4.4, color:'#f4b400' },
+    { id:6, name:'Vantage Action Cam', category:'Cameras', price:199, rating:4.2, color:'#2454ff' },
+    { id:7, name:'Orbit Wireless Mouse', category:'Accessories', price:45, rating:4.5, color:'#14141c' },
+    { id:8, name:'Nimbus Smart Plug (2-pack)', category:'Home', price:29, rating:3.9, color:'#f4b400' },
+    { id:9, name:'Ridge Over-Ear Headphones', category:'Audio', price:159, rating:4.7, color:'#ff3d7f' },
+    { id:10, name:'Trace Fitness Band', category:'Wearables', price:79, rating:4.0, color:'#2ea36c' },
+    { id:11, name:'Pivot Laptop Stand', category:'Accessories', price:35, rating:4.3, color:'#14141c' },
+    { id:12, name:'Beacon Smart Bulb (4-pack)', category:'Home', price:49, rating:4.2, color:'#f4b400' },
+    { id:13, name:'Meridian Smartwatch', category:'Wearables', price:229, rating:4.5, color:'#2ea36c' },
+    { id:14, name:'Compass Instant Camera', category:'Cameras', price:99, rating:3.8, color:'#2454ff' },
+    { id:15, name:'Fold Portable Monitor', category:'Accessories', price:189, rating:4.4, color:'#14141c' },
+    { id:16, name:'Ember Noise-Cancelling Buds', category:'Audio', price:139, rating:4.6, color:'#ff3d7f' },
+    { id:17, name:'Pulse Sleep Tracker Ring', category:'Wearables', price:269, rating:4.1, color:'#2ea36c' },
+    { id:18, name:'Anchor Power Bank 20K', category:'Accessories', price:25, rating:4.0, color:'#14141c' }
+  ];
+
+  const categories = [...new Set(products.map(p => p.category))].sort();
+  const maxPrice = Math.max(...products.map(p => p.price));
+
+  const activeCategories = new Set(categories); // all on by default
+  let maxPriceFilter = maxPrice;
+  let sortMode = 'featured';
+
+  // Build category switches
+  const switchGroup = document.getElementById('categorySwitches');
+  categories.forEach(cat => {
+    const label = document.createElement('label');
+    label.className = 'switch';
+    label.innerHTML = `
+      <span>${cat}</span>
+      <input type="checkbox" checked data-category="${cat}">
+      <span class="led"></span>
+    `;
+    switchGroup.appendChild(label);
+  });
+  switchGroup.querySelectorAll('input[type="checkbox"]').forEach(input => {
+    input.addEventListener('change', () => {
+      const cat = input.dataset.category;
+      if (input.checked) activeCategories.add(cat);
+      else activeCategories.delete(cat);
+      render();
+    });
+  });
+
+  // Price slider
+  const priceSlider = document.getElementById('priceSlider');
+  const priceValue = document.getElementById('priceValue');
+  priceSlider.max = maxPrice;
+  priceSlider.value = maxPrice;
+  priceValue.textContent = '$' + maxPrice;
+  priceSlider.addEventListener('input', () => {
+    maxPriceFilter = Number(priceSlider.value);
+    priceValue.textContent = '$' + maxPriceFilter;
+    render();
+  });
+
+  // Sort
+  document.getElementById('sortSelect').addEventListener('change', (e) => {
+    sortMode = e.target.value;
+    render();
+  });
+
+  // Reset
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    activeCategories.clear();
+    categories.forEach(c => activeCategories.add(c));
+    switchGroup.querySelectorAll('input').forEach(i => i.checked = true);
+    maxPriceFilter = maxPrice;
+    priceSlider.value = maxPrice;
+    priceValue.textContent = '$' + maxPrice;
+    sortMode = 'featured';
+    document.getElementById('sortSelect').value = 'featured';
+    render();
+  });
+
+  function initials(name){
+    return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+  }
+
+  function render(){
+    let list = products.filter(p =>
+      activeCategories.has(p.category) && p.price <= maxPriceFilter
+    );
+
+    switch(sortMode){
+      case 'price-asc': list.sort((a,b) => a.price - b.price); break;
+      case 'price-desc': list.sort((a,b) => b.price - a.price); break;
+      case 'rating-desc': list.sort((a,b) => b.rating - a.rating); break;
+      case 'name-asc': list.sort((a,b) => a.name.localeCompare(b.name)); break;
+      default: list.sort((a,b) => a.id - b.id);
+    }
+
+    const grid = document.getElementById('grid');
+    const resultCount = document.getElementById('resultCount');
+    resultCount.textContent = `${list.length} product${list.length === 1 ? '' : 's'} shown`;
+
+    if (list.length === 0) {
+      grid.innerHTML = `<div class="empty-state"><strong>No products match those filters.</strong>Try lowering fewer switches or raising the price cap.</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(p => `
+      <article class="product">
+        <div class="swatch" style="background:${p.color}">${initials(p.name)}</div>
+        <span class="cat-chip" style="background:${p.color}">${p.category}</span>
+        <h3>${p.name}</h3>
+        <div class="meta">
+          <span class="price">$${p.price}</span>
+          <span class="rating">★ ${p.rating.toFixed(1)}</span>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
